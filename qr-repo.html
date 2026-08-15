@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QR for Repo — Office AI Personality Scanner</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;background:#071018;color:#e6f7ff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;padding:20px}
+    .card{background:rgba(255,255,255,0.02);padding:20px;border-radius:12px;max-width:420px;width:100%;text-align:center;border:1px solid rgba(255,255,255,0.04)}
+    input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .actions{margin-top:12px;display:flex;gap:8px;justify-content:center}
+    button{padding:10px 12px;border-radius:8px;border:0;background:#00e6a8;color:#042;cursor:pointer;font-weight:700}
+    a.download{display:inline-block;margin-top:12px;color:#67e8f9}
+    img{max-width:100%;height:auto;border-radius:8px;margin-top:12px;background:white;padding:6px}
+    .muted{color:#98a8b3;font-size:13px;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Generate QR for Repo</h2>
+    <p class="muted">This will create a scannable QR you can download and use for prints or displays.</p>
+    <input id="url" value="https://github.com/montumynestme-ship-it/office_personal_scanner" aria-label="URL to encode">
+    <div class="actions">
+      <button id="gen">Generate</button>
+      <button id="svgBtn">Open SVG</button>
+    </div>
+    <div id="out"></div>
+    <div class="muted">Note: This uses a public QR image generator to produce a PNG/SVG image for convenience.</div>
+  </div>
+
+  <script>
+    const gen = document.getElementById('gen');
+    const out = document.getElementById('out');
+    const urlIn = document.getElementById('url');
+    const svgBtn = document.getElementById('svgBtn');
+
+    function buildApiUrl(u, size=400, format='png'){
+      return 'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&format='+format+'&data='+encodeURIComponent(u);
+    }
+
+    gen.addEventListener('click', ()=>{
+      const u = urlIn.value.trim();
+      if(!u){return}
+      const apiUrl = buildApiUrl(u,420,'png');
+      out.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = apiUrl;
+      img.alt = 'QR code';
+      out.appendChild(img);
+      const dl = document.createElement('a');
+      dl.href = apiUrl;
+      dl.download = 'office_ai_repo_qr.png';
+      dl.className = 'download';
+      dl.textContent = 'Download PNG';
+      out.appendChild(dl);
+    });
+
+    svgBtn.addEventListener('click', ()=>{
+      const u = urlIn.value.trim();
+      if(!u) return;
+      const apiUrl = buildApiUrl(u,420,'svg');
+      window.open(apiUrl, '_blank');
+    });
+
+    // generate on load
+    window.addEventListener('load', ()=>gen.click());
+  </script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Office AI Personality Scanner</title>
+  <meta name="description" content="A harmless office prank: Office AI Personality Scanner - PROFESSIONAL STUPID 😂">
+  <style>
+    /* Basic reset and mobile-first layout */
+    :root{
+      --bg:#071018;
+      --panel:#071826;
+      --glow:#00e6a8;
+      --accent:#67e8f9;
+      --danger:#ffb86b;
+      --text:#e6f7ff;
+      --muted:#98a8b3;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(3,12,20,0.6), transparent), var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .stage{
+      width:100%;
+      max-width:920px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:28px;
+      box-shadow: 0 6px 30px rgba(2,6,12,0.6), 0 0 40px rgba(0,230,168,0.03);
+      border:1px solid rgba(255,255,255,0.04);
+    }
+    .center{
+      text-align:center;
+    }
+    .badge{
+      display:inline-block;
+      font-size:40px;
+      line-height:1;
+      padding:10px;
+      margin-bottom:8px;
+      filter:drop-shadow(0 6px 18px rgba(0,230,168,0.12));
+    }
+    h1{font-size:18px;margin:6px 0;color:var(--muted);letter-spacing:1px}
+    .status{
+      margin-top:8px;
+      font-weight:600;
+      color:var(--text);
+      font-size:20px;
+    }
+    .muted{color:var(--muted);font-size:14px}
+
+    /* Progress area */
+    .progress-wrap{margin-top:18px}
+    .progress-bar{
+      width:100%;
+      height:14px;
+      background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:10px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--glow), var(--accent));
+      box-shadow:0 6px 24px rgba(0,230,168,0.12) inset;
+      transition:width 300ms linear;
+    }
+    .percent{margin-top:8px;font-weight:700;font-size:18px}
+
+    /* Question + buttons */
+    .question{margin-top:18px;opacity:0;transform:translateY(8px);transition:opacity 360ms ease, transform 360ms ease}
+    .question.show{opacity:1;transform:translateY(0)}
+    .buttons{display:flex;gap:12px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    button{cursor:pointer;border:0;padding:14px 20px;border-radius:12px;font-weight:700;font-size:16px}
+    .btn-yes{background:linear-gradient(180deg,#083b2d,#045f49);color:#dffbf1;box-shadow:0 6px 18px rgba(4,95,73,0.18)}
+    .btn-no{background:linear-gradient(180deg,#2a2438,#3b2a5a);color:#ffe7f0;box-shadow:0 6px 18px rgba(59,42,90,0.14)}
+    .btn-accept{background:linear-gradient(180deg,#ffb86b,#ff8a00);color:#150800;padding:16px 22px;border-radius:14px;font-size:18px}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    /* Result reveal */
+    .result{margin-top:18px;opacity:0;transform:translateY(12px);transition:opacity 420ms ease, transform 420ms ease}
+    .result.show{opacity:1;transform:translateY(0)}
+    .result .subject{font-size:20px;color:var(--muted);letter-spacing:1px}
+    .result .insult{font-size:54px;line-height:0.9;margin-top:6px;font-weight:900;color:var(--danger);text-shadow:0 8px 30px rgba(255,184,107,0.06)}
+    .insult span{display:block}
+
+    /* Confetti */
+    .confetti{position:relative;height:140px;margin-top:10px;overflow:visible}
+    .confetti .piece{position:absolute;opacity:0;font-size:20px;transform:translateY(-40px) rotate(0);animation:pop 1200ms ease forwards}
+    @keyframes pop{
+      0%{opacity:0;transform:translateY(-20px) scale(0.6) rotate(0)}
+      60%{opacity:1;transform:translateY(20px) scale(1) rotate(180deg)}
+      100%{opacity:1;transform:translateY(80px) scale(1) rotate(360deg)}
+    }
+
+    /* Shake */
+    .shake{animation:shake 640ms ease}
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)}
+      60%{transform:translateX(-6px)}
+      80%{transform:translateX(6px)}
+      100%{transform:translateX(0)}
+    }
+
+    /* Final overlay */
+    .final{display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px}
+    .final.show{display:flex}
+    .final h2{font-size:22px;margin:6px 0}
+    .final p{color:var(--muted);margin:10px 0}
+
+    /* Focus and accessibility */
+    button:focus{outline:3px solid rgba(103,232,249,0.18);outline-offset:4px}
+
+    /* Responsive */
+    @media(min-width:720px){
+      .insult{font-size:78px}
+      .badge{font-size:52px}
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .progress-fill{transition:none}
+      .question, .result, .insult, .shake, .confetti .piece{animation:none;transition:none}
+    }
+  </style>
+</head>
+<body>
+  <main class="stage center" role="main">
+    <div id="intro" class="intro">
+      <div class="badge" aria-hidden>🔐</div>
+      <h1>SECURITY CHECK INITIALIZED...</h1>
+      <div id="status" class="status" aria-live="polite">Initializing Office AI...</div>
+      <div class="muted">This is a harmless visual prank. No systems are accessed.</div>
+
+      <div id="progressArea" class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" aria-hidden="true">
+          <div id="fill" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div id="percent" class="percent">0%</div>
+      </div>
+
+      <div id="question" class="question" aria-hidden="true">
+        <div class="badge">🤔</div>
+        <h1>FINAL SECURITY QUESTION</h1>
+        <div class="status">Are you confident that you are NOT stupid? 😂</div>
+        <div class="buttons">
+          <button id="yesBtn" class="btn-yes" aria-label="Yes, I'm confident">YES 😎</button>
+          <button id="noBtn" class="btn-no" aria-label="No, I'm not confident">NO 😂</button>
+        </div>
+      </div>
+
+      <div id="result" class="result" aria-hidden="true">
+        <div class="badge">⚠️</div>
+        <h1>PERSONALITY SCAN COMPLETE</h1>
+        <div class="subject">SUBJECT IDENTIFIED:</div>
+        <div class="insult" id="insult">
+          <span>PROFESSIONAL</span>
+          <span>STUPID 😂</span>
+        </div>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <div style="margin-top:12px">
+          <button id="acceptBtn" class="btn-accept">I ACCEPT MY FATE 😂</button>
+        </div>
+      </div>
+
+      <div id="final" class="final" aria-hidden="true">
+        <div class="badge">🎉😂🎉</div>
+        <h2>CONGRATULATIONS!</h2>
+        <p>You have been officially pranked. 🎉</p>
+        <p>No laptop was hacked.<br>No data was accessed.<br>Just a harmless office prank. 😄</p>
+        <div style="margin-top:12px">
+          <button id="replayBtn" class="btn-ghost">PLAY AGAIN 😂</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /* Office AI Personality Scanner - All static, visual-only prank.
+       Functions implemented as required for clarity and maintainability. */
+
+    // Config and state
+    const config = {
+      increments: [ // sequence of fake messages and timings
+        {text: 'Connecting to Office AI...', pct: 8, delay:600},
+        {text: 'Analyzing user...', pct: 23, delay:900},
+        {text: 'Checking personality patterns...', pct: 47, delay:900},
+        {text: 'Analyzing office behavior...', pct: 67, delay:900},
+        {text: 'Calculating intelligence...', pct: 82, delay:900},
+        {text: 'Cross-checking personality data...', pct: 94, delay:900},
+        {text: 'Finalizing analysis...', pct: 100, delay:800}
+      ],
+      minPause: 1000, // dramatic pause after reaching 100
+      maxPause: 1500
+    };
+
+    // DOM refs
+    const statusEl = document.getElementById('status');
+    const fillEl = document.getElementById('fill');
+    const percentEl = document.getElementById('percent');
+    const progressArea = document.getElementById('progressArea');
+    const questionEl = document.getElementById('question');
+    const resultEl = document.getElementById('result');
+    const finalEl = document.getElementById('final');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const insultEl = document.getElementById('insult');
+    const confettiEl = document.getElementById('confetti');
+
+    let currentPct = 0;
+    let running = false;
+    let animationTimeouts = [];
+
+    // Utility: clear scheduled timeouts
+    function clearAllTimeouts(){
+      animationTimeouts.forEach(id=>clearTimeout(id));
+      animationTimeouts = [];
+    }
+
+    // Start the scanner flow
+    function startScanner(){
+      restartDOM();
+      running = true;
+      progressArea.setAttribute('aria-hidden','false');
+      statusEl.textContent = 'Initializing Office AI...';
+
+      // staggered fake progress
+      let totalDelay = 700; // initial
+      config.increments.forEach((step, idx) => {
+        const t = setTimeout(()=>{
+          // animate toward target percent
+          updateProgress(step.pct, 600 + Math.random()*300);
+          statusEl.textContent = step.text + (step.pct<100 ? ' ' + step.pct + '%' : '');
+        }, totalDelay);
+        animationTimeouts.push(t);
+        totalDelay += step.delay;
+      });
+
+      // after final percent, dramatic pause and show question
+      const pauseMs = config.minPause + Math.random()*(config.maxPause - config.minPause);
+      const showQ = setTimeout(()=>{
+        statusEl.textContent = 'PERSONALITY SCAN COMPLETE';
+        // small dramatic animation
+        triggerDramaticComplete();
+      }, totalDelay + pauseMs);
+      animationTimeouts.push(showQ);
+    }
+
+    // Smoothly update progress bar and percent text
+    function updateProgress(target, duration=800){
+      const start = currentPct;
+      const delta = target - start;
+      const startTime = performance.now();
+      function step(now){
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // ease-in-out for smoothness
+        const ease = t<0.5 ? 2*t*t : -1 + (4 - 2*t)*t;
+        currentPct = Math.round((start + delta * ease));
+        fillEl.style.width = currentPct + '%';
+        percentEl.textContent = currentPct + '%';
+        if(t < 1){
+          requestAnimationFrame(step);
+        } else {
+          currentPct = target;
+          fillEl.style.width = currentPct + '%';
+          percentEl.textContent = currentPct + '%';
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Called when analysis reaches 100%
+    function triggerDramaticComplete(){
+      // tiny pause then show the question with dramatic animation
+      const t = setTimeout(()=>{
+        // reveal question
+        progressArea.setAttribute('aria-hidden','true');
+        showQuestion();
+      }, 900);
+      animationTimeouts.push(t);
+    }
+
+    // Show the FINAL SECURITY QUESTION stage
+    function showQuestion(){
+      questionEl.setAttribute('aria-hidden','false');
+      questionEl.classList.add('show');
+      // focus first button for keyboard accessibility
+      yesBtn.focus();
+
+      // add event listeners
+      yesBtn.addEventListener('click', handleAnswer);
+      noBtn.addEventListener('click', handleAnswer);
+      // keyboard: Enter triggers click, Escape restarts
+      document.addEventListener('keydown', questionKeyHandler);
+    }
+
+    function questionKeyHandler(e){
+      if(e.key === 'Escape'){
+        // restart if they press escape
+        restartPrank();
+      }
+    }
+
+    function handleAnswer(){
+      // remove question listeners to avoid duplicates
+      yesBtn.removeEventListener('click', handleAnswer);
+      noBtn.removeEventListener('click', handleAnswer);
+      document.removeEventListener('keydown', questionKeyHandler);
+      // small dramatic transition
+      questionEl.classList.remove('show');
+      const t = setTimeout(()=>{
+        showResult();
+      }, 380);
+      animationTimeouts.push(t);
+    }
+
+    // Show result reveal: PROFESSIONAL STUPID 😂
+    function showResult(){
+      resultEl.setAttribute('aria-hidden','false');
+      resultEl.classList.add('show');
+
+      // shake stage briefly
+      resultEl.classList.add('shake');
+      setTimeout(()=>resultEl.classList.remove('shake'), 660);
+
+      // animate insult text one line at a time
+      const spans = insultEl.querySelectorAll('span');
+      spans.forEach((sp, i)=>{
+        sp.style.opacity = '0';
+        sp.style.transform = 'translateY(8px)';
+        setTimeout(()=>{
+          sp.style.transition = 'all 420ms cubic-bezier(.2,.9,.3,1)';
+          sp.style.opacity = '1';
+          sp.style.transform = 'translateY(0)';
+        }, 220 + i*180);
+      });
+
+      // confetti
+      launchConfetti();
+
+      // accept button handler
+      acceptBtn.focus();
+      acceptBtn.addEventListener('click', handleAccept);
+    }
+
+    function launchConfetti(){
+      confettiEl.innerHTML = '';
+      const emojis = ['🎉','😂','✨','🎈','😄'];
+      const count = 14;
+      for(let i=0;i<count;i++){
+        const span = document.createElement('span');
+        span.className = 'piece';
+        span.style.left = (10 + Math.random()*80) + '%';
+        span.style.fontSize = (14 + Math.random()*18) + 'px';
+        span.style.animationDelay = (Math.random()*400) + 'ms';
+        span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        confettiEl.appendChild(span);
+      }
+    }
+
+    function handleAccept(){
+      acceptBtn.removeEventListener('click', handleAccept);
+      // show final overlay
+      resultEl.classList.remove('show');
+      resultEl.setAttribute('aria-hidden','true');
+      finalEl.setAttribute('aria-hidden','false');
+      finalEl.classList.add('show');
+      replayBtn.focus();
+
+      // replay handler
+      replayBtn.addEventListener('click', ()=>{
+        restartPrank();
+      });
+    }
+
+    // Restart the prank fully
+    function restartPrank(){
+      clearAllTimeouts();
+      // reset elements and state
+      currentPct = 0;
+      fillEl.style.width = '0%';
+      percentEl.textContent = '0%';
+      statusEl.textContent = 'Initializing Office AI...';
+
+      // hide stages
+      progressArea.setAttribute('aria-hidden','true');
+      questionEl.classList.remove('show');
+      questionEl.setAttribute('aria-hidden','true');
+      resultEl.classList.remove('show');
+      resultEl.setAttribute('aria-hidden','true');
+      finalEl.classList.remove('show');
+      finalEl.setAttribute('aria-hidden','true');
+      confettiEl.innerHTML = '';
+
+      // remove lingering listeners
+      yesBtn.replaceWith(yesBtn.cloneNode(true));
+      noBtn.replaceWith(noBtn.cloneNode(true));
+      acceptBtn.replaceWith(acceptBtn.cloneNode(true));
+
+      // re-query buttons since replaced
+      const newYes = document.getElementById('yesBtn');
+      const newNo = document.getElementById('noBtn');
+      const newAccept = document.getElementById('acceptBtn');
+      const newReplay = document.getElementById('replayBtn');
+
+      // restore references
+      yesBtn = document.getElementById('yesBtn');
+      noBtn = document.getElementById('noBtn');
+      acceptBtn = document.getElementById('acceptBtn');
+
+      // small timeout to allow DOM to settle
+      setTimeout(()=>startScanner(), 220);
+    }
+
+    // Reset DOM to initial visible state for a fresh run
+    function restartDOM(){
+      // ensure initial visibility
+      progressArea.setAttribute('aria-hidden','false');
+      questionEl.setAttribute('aria-hidden','true');
+      resultEl.setAttribute('aria-hidden','true');
+      finalEl.setAttribute('aria-hidden','true');
+      confettiEl.innerHTML = '';
+      // reset styles
+      const spans = insultEl.querySelectorAll('span');
+      spans.forEach(sp=>{sp.style.opacity='';sp.style.transform='';sp.style.transition=''});
+    }
+
+    // Start automatically when page loads
+    window.addEventListener('load', ()=>{
+      // Respect reduced motion: do minimal animation
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce){
+        // fast path
+        config.increments.forEach(s=>s.delay = 200);
+      }
+      startScanner();
+    });
+
+    // Expose functions for testability in console (optional)
+    window.startScanner = startScanner;
+    window.updateProgress = updateProgress;
+    window.showQuestion = showQuestion;
+    window.showResult = showResult;
+    window.showFinalReveal = handleAccept;
+    window.restartPrank = restartPrank;
+
+  </script>
+</body>
+</html>
